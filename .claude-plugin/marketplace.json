@@ -1,0 +1,14 @@
+{
+  "name": "time-de-agentes-local",
+  "owner": {
+    "name": "Uso pessoal"
+  },
+  "description": "Instalação local do time de agentes",
+  "plugins": [
+    {
+      "name": "time-de-agentes",
+      "source": "./",
+      "description": "Time de agentes que trabalha como uma empresa de software: a analista entende o pedido, tira dúvidas e chama só quem precisa (designer, tech lead, devs, revisor, QA e segurança). Mantém a documentação dentro do repositório."
+    }
+  ]
+}
