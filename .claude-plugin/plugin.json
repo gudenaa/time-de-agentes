@@ -1,13 +1,13 @@
 {
-  "name": "time-de-agentes",
+  "name": "agent-team",
   "version": "1.2.0",
-  "description": "Time de agentes que trabalha como uma empresa de software: a analista entende o pedido, tira dúvidas e chama só quem precisa (designer, tech lead, devs, revisor, QA e segurança). Mantém a documentação dentro do repositório.",
+  "description": "An agent team that works like a software company: the analyst understands the request, asks questions and calls only who is needed (designer, tech lead, devs, reviewer, QA and security). Keeps the documentation inside the repository.",
   "keywords": [
-    "requisitos",
+    "requirements",
     "tech-lead",
-    "revisão",
+    "review",
     "qa",
-    "segurança",
-    "documentação"
+    "security",
+    "documentation"
   ]
 }

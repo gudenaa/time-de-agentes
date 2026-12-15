@@ -1,67 +1,71 @@
-# Time de agentes
+# Agent team
 
-Você faz o pedido; a analista entende, tira dúvidas, escolhe quem trabalha e conduz até a entrega.
+You make the request; the analyst understands it, asks the questions, chooses who works and leads the way to delivery.
 
-Fluxo completo: analista → diretor de arte (só visual novo) → designer → tech lead → dev back e dev front → revisor → QA (e segurança, quando precisa) → analista fecha. Cada pedido usa só quem é necessário.
+Full flow: analyst → art director (new visuals only) → designer → tech lead → backend dev and frontend dev → reviewer → QA (and security, when needed) → analyst closes. Each request uses only the people it needs.
 
-## O que vem no plugin
+## What comes in the plugin
 
-| Tipo | Itens |
+| Type | Items |
 |---|---|
-| Skills | `analista-requisitos`, `tech-lead`, `revisor`, `qa`, `cybersecurity`, `diretor-de-arte`, `designer-de-produto` |
-| Agentes | `tech-lead`, `dev-back`, `dev-front`, `revisor`, `qa`, `seguranca` |
-| Hooks | Antes do agente: barra se o plano estiver sem critério de aceite, fora de escopo ou definição de pronto; barra o QA e a segurança se o revisor não aprovou com as verificações rodadas; barra devs de back e front que mexem no mesmo arquivo. Depois do agente: grava o registro de auditoria |
-| Scripts | `verifica.py` (roda a definição de pronto e devolve a evidência), `varredura.py` (segredos e dependências vulneráveis), `divide_documento.py` |
-| Modelos | `templates/verifica-ci.yml`: o mesmo gatekeeper no CI do GitHub |
+| Skills | `requirements-analyst`, `tech-lead`, `reviewer`, `qa`, `cybersecurity`, `art-director`, `product-designer` |
+| Agents | `tech-lead`, `backend-dev`, `frontend-dev`, `reviewer`, `qa`, `security` |
+| Hooks | Before the agent: blocks if the plan has no acceptance criteria, out of scope or definition of done; blocks QA and security if the reviewer did not approve with the checks run; blocks backend and frontend devs who touch the same file. After the agent: writes the audit log |
+| Scripts | `verify.py` (runs the definition of done and returns the evidence), `scan.py` (secrets and vulnerable dependencies), `split_document.py` |
+| Templates | `templates/verify-ci.yml`: the same gatekeeper in GitHub CI |
 
-Dev back e dev front não têm skill: as instruções estão no agente, e os padrões vêm do projeto e do tech lead.
+Backend dev and frontend dev have no skill: the instructions are in the agent, and the patterns come from the project and from the tech lead.
 
-## Instalar
+## Install
 
-Precisa do Claude Code e do Python 3, com o comando `python` funcionando no terminal. Sem o Python, tudo funciona, menos o hook e os scripts.
+You need Claude Code and Python 3, with the `python` command working in the terminal. Without Python, everything works except the hooks and the scripts.
 
-**Pelo GitHub**, com uma conta que tenha acesso ao repositório:
+**From GitHub**, with an account that has access to the repository:
 
 ```
 claude plugin marketplace add gudenaa/time-de-agentes
-claude plugin install time-de-agentes@time-de-agentes-local
+claude plugin install agent-team@agent-team-local
 ```
 
-**Por uma pasta:**
+**From a folder:**
 
-1. Baixe a pasta `time-de-agentes` para um lugar fixo. O Claude Code lê o plugin direto dela: não mova nem apague.
-2. No terminal, troque o caminho pelo da sua pasta:
+1. Download the `agent-team` folder to a fixed place. Claude Code reads the plugin straight from it: do not move or delete it.
+2. In the terminal, replace the path with your folder's:
 
 ```
-claude plugin marketplace add "<caminho>/time-de-agentes"
-claude plugin install time-de-agentes@time-de-agentes-local
+claude plugin marketplace add "<path>/agent-team"
+claude plugin install agent-team@agent-team-local
 ```
 
-3. Abra uma sessão nova.
+3. Open a new session.
 
-Para experimentar sem instalar: `claude --plugin-dir "<caminho>/time-de-agentes"`.
+To try it without installing: `claude --plugin-dir "<path>/agent-team"`.
 
-**Se você já tem as skills, os agentes ou o hook soltos em `~/.claude/`**, tire-os depois de instalar. Com os dois, cada pedido encontra duas versões da mesma skill, e o hook roda duas vezes.
+**If you already have the skills, agents or hook loose in `~/.claude/`**, remove them after installing. With both, each request finds two versions of the same skill, and the hook runs twice.
 
-## Usar
+## Use
 
-- No projeto, peça normalmente: "quero que o cliente possa cancelar o pedido". Se a analista não entrar sozinha, use `/time-de-agentes:analista-requisitos`.
-- Projeto que já começou: "coloca esse projeto na nossa estrutura". O código não muda.
-- Também funcionam sozinhas: "testa essa tela" (`qa`), "revisa meu diff" ou "revisa o PR 100" (`revisor`), "isso está seguro?" (`cybersecurity`).
+- In the project, ask normally: "I want customers to be able to cancel their order". If the analyst does not step in on her own, use `/agent-team:requirements-analyst`.
+- A project that has already started: "put this project in our structure". The code does not change.
+- These also work on their own: "test this screen" (`qa`), "review my diff" or "review PR 100" (`reviewer`), "is this secure?" (`cybersecurity`).
 
-## Gatekeeper, paralelo seguro e auditoria
+## Gatekeeper, safe parallel work and audit
 
-- **Evidência, não palavra.** O revisor e o QA rodam `verifica.py`, que executa os comandos declarados em `docs/projeto/definicao-de-pronto.md` e devolve a tabela com o código de saída de cada um. Comando que falha reprova. O hook só deixa o QA e a segurança começarem depois que o revisor aprovou com essa tabela na passagem.
-- **No CI também.** Hook local pode ser pulado. Copie `verifica.py` para o projeto e use `templates/verifica-ci.yml` para o mesmo bloqueio no pull request.
-- **Segurança.** A varredura cobre segredos (e `gitleaks`, se instalado) e dependências vulneráveis com `npm`, `pnpm`, `pip-audit`, `dotnet`, `osv-scanner` e `trivy`. As dependências só vão para a internet com autorização no briefing ou no `CLAUDE.md`. A conferência de dado pessoal (LGPD) faz parte de toda revisão de segurança.
-- **Back e front em paralelo** exigem `Arquivos` declarados em cada tarefa e nenhum arquivo dividido. Worktree é opcional, para volume grande.
-- **Auditoria.** `docs/memoria/registro-agentes.jsonl` guarda uma linha por evento (agente, plano, veredito, motivo de cada barrada), sem o texto dos briefings nem das respostas. Desligue com `TIME_DE_AGENTES_LOG=0`.
+- **Evidence, not word.** The reviewer and QA run `verify.py`, which executes the commands declared in `docs/project/definition-of-done.md` and returns a table with the exit code of each one. A failing command rejects. The hook only lets QA and security start after the reviewer approved with that table in the handoff.
+- **In CI too.** A local hook can be skipped. Copy `verify.py` into the project and use `templates/verify-ci.yml` for the same block on the pull request.
+- **Security.** The scan covers secrets (and `gitleaks`, if installed) and vulnerable dependencies with `npm`, `pnpm`, `pip-audit`, `dotnet`, `osv-scanner` and `trivy`. Dependencies only go to the internet with authorization in the briefing or in `CLAUDE.md`. The personal data check (privacy law) is part of every security review.
+- **Backend and frontend in parallel** require declared `Files` in each task and no shared file. A worktree is optional, for large volume.
+- **Audit.** `docs/memory/agent-log.jsonl` keeps one line per event (agent, plan, verdict, reason for each block), without the text of the briefings or the responses. Turn it off with `AGENT_TEAM_LOG=0`.
 
-Os registros ficam no projeto. Comece por `docs/README.md`: `docs/projeto/` diz como o sistema é hoje e `docs/memoria/` guarda o que foi feito e decidido.
+The records live in the project. Start with `docs/README.md`: `docs/project/` says how the system is today and `docs/memory/` keeps what was done and decided.
 
-## Situação em 15/12/2026
+## Status on 2026-12-15
 
-Usado num projeto real: analista, tech lead (documentação), dev front, revisor e hook.
-Testado só em projetos de teste, com defeitos plantados: QA e segurança.
-Ainda sem uso: dev back, desenho técnico completo do tech lead, e diretor e designer dentro do fluxo.
-Novidades da versão 1.2.0 (`verifica.py`, trava do revisor, conferência de arquivos em paralelo, registro de auditoria, dependências .NET e pnpm): cobertas por testes automáticos dos hooks e do script, ainda não usadas num projeto real.
+Used in a real project: analyst, tech lead (documentation), frontend dev, reviewer and hooks.
+Tested only in test projects, with planted defects: QA and security.
+Not yet used: backend dev, the tech lead's complete technical design, and the director and designer inside the flow.
+Version 1.2.0 news (`verify.py`, the reviewer gate, the parallel-files check, the audit log, .NET and pnpm dependencies): covered by automated tests of the hooks and the script, not yet used in a real project.
+
+## Languages
+
+This is the English version. A Portuguese (Brazil) version of the plugin, with the same behavior, is kept separately.

@@ -1,0 +1,31 @@
+# A real gatekeeper: runs in CI the same commands of the definition of done
+# (docs/project/definition-of-done.md) that the reviewer and QA run locally.
+# A local hook can be skipped; a red CI blocks the merge if the branch is protected.
+#
+# How to use:
+#   1. Copy this file to .github/workflows/verify.yml
+#   2. Copy verify.py from the plugin (skills/reviewer/scripts/verify.py) to scripts/verify.py in the project
+#   3. Install in the job whatever the project needs to run the commands (Node, .NET, Java, database...), in the marked step
+#   4. In Settings > Branches, require this check before merging
+name: verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  definition-of-done:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # --- adjust to the project: runtime and dependencies -------------------
+      # - uses: actions/setup-node@v4
+      #   with: { node-version: 22, cache: npm }
+      # - run: npm ci
+      # ------------------------------------------------------------------------
+      - name: Run the definition of done
+        run: python scripts/verify.py . --ui --api   # drop --ui or --api if the project has none
+        # exit code 2 (no declared command) also fails: the project must declare what "done" means
