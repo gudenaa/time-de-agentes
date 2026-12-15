@@ -1,0 +1,31 @@
+# Gatekeeper de verdade: roda no CI os mesmos comandos da definição de pronto
+# (docs/projeto/definicao-de-pronto.md) que o revisor e o QA rodam localmente.
+# Um hook local pode ser pulado; o CI vermelho bloqueia o merge se a branch estiver protegida.
+#
+# Como usar:
+#   1. Copie este arquivo para .github/workflows/verifica.yml
+#   2. Copie verifica.py do plugin (skills/revisor/scripts/verifica.py) para scripts/verifica.py no projeto
+#   3. Instale no job o que o projeto precisa para rodar os comandos (Node, .NET, Java, banco...), no passo marcado
+#   4. Em Settings > Branches, exija este check antes do merge
+name: verifica
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  definicao-de-pronto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # --- ajuste ao projeto: runtime e dependências -------------------------
+      # - uses: actions/setup-node@v4
+      #   with: { node-version: 22, cache: npm }
+      # - run: npm ci
+      # ------------------------------------------------------------------------
+      - name: Rodar a definição de pronto
+        run: python scripts/verifica.py . --tela --api   # tire --tela ou --api se o projeto não tem
+        # código 2 (sem comando declarado) também falha: o projeto precisa declarar o que "pronto" quer dizer

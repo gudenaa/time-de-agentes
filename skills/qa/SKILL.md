@@ -35,6 +35,13 @@ Antes de abrir o sistema, escreva os riscos em ordem: o que falharia, em que sit
 ### 2. Preparar o ambiente
 
 - Suba o sistema do jeito que o projeto manda e confirme que está na versão que você deve testar, não numa cópia antiga ainda rodando.
+- Rode a definição de pronto no sistema que você vai testar:
+
+  ```
+  python "${CLAUDE_PLUGIN_ROOT}/skills/revisor/scripts/verifica.py" "<pasta do projeto>" [--tela] [--api]
+  ```
+
+  Cole a tabela "Verificações executadas" na passagem. Se algum comando falha, pare e devolva com REPROVADO: testar à mão o que o build ou os testes automáticos já recusam é desperdício.
 - Faça um teste de fumaça: abre, entra, a tela principal carrega. Se nem isso passa, pare e devolva: testar o resto é desperdício.
 - Monte os dados: pelo menos **dois usuários comuns** (para testar acesso ao que é do outro) e cada perfil envolvido, além de registros em cada estado que a regra cita.
 - Use só ambiente local ou de teste, com dados inventados. Nunca produção, nunca dado real de pessoas.
@@ -109,7 +116,7 @@ Defeito intermitente: repita várias vezes e informe a proporção ("3 de 20"). 
 
 `docs/projeto/regressao.md` é a lista curta do que nunca pode quebrar: os fluxos que sustentam o produto e os defeitos que já escaparam uma vez. Você é o dono dela.
 
-- Rode primeiro os testes automáticos do projeto; gaste o teste manual no que eles não cobrem.
+- Rode primeiro os testes automáticos do projeto (o `verifica.py` do passo 2 já faz); gaste o teste manual no que eles não cobrem.
 - Acrescente um item quando um defeito sério aparecer ou um fluxo essencial nascer. Tire o que um teste automático já cobre. Se passar de uns 20 itens, ninguém roda: corte.
 - Quando um defeito merece teste automático, diga qual teste e em que camada. Quem escreve é o dev.
 

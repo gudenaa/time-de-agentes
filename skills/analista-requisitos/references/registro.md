@@ -86,10 +86,11 @@ Critério de aceite diz o que **esta** funcionalidade faz; definição de pronto
 
 ## Quando há API ou banco
 - O contrato em docs/projeto/contratos/ bate com o que foi entregue
+- A especificação da API valida: `<comando do validador de OpenAPI, se o projeto tiver; senão, tire a linha>`
 - A migração roda em banco com dados existentes
 ```
 
-Preencha os comandos com os que existem de verdade no projeto (package.json, pom.xml, Makefile). Se o projeto não tem testes, não invente um comando: tire a linha e diga isso ao usuário. Mostre a primeira versão ao usuário para ele confirmar, porque ela vale para tudo que vier depois.
+Os comandos entre crases são executados pelo `verifica.py` (revisor e QA) e podem ser usados também no CI (`templates/verifica-ci.yml`): escreva cada um completo e rodável, um por crase. Preencha com os que existem de verdade no projeto (package.json, pom.xml, Makefile). Se o projeto não tem testes, não invente um comando: tire a linha e diga isso ao usuário. Mostre a primeira versão ao usuário para ele confirmar, porque ela vale para tudo que vier depois.
 
 ## Passagem (escrita por cada agente)
 

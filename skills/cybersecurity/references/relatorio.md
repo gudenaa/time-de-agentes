@@ -41,6 +41,8 @@ Arquivos lidos: <todos os que mudaram, e os vizinhos que importam>
 | Regra de negócio | | |
 | Segredo e dado pessoal | | |
 | Credencial e token | | |
+| Dado pessoal (LGPD) | | |
+| Dependências (SCA) | | |
 | Quem mais é afetado | | |
 
 ## Achados
@@ -51,6 +53,11 @@ Arquivos lidos: <todos os que mudaram, e os vizinhos que importam>
 
 ## Varredura
 - <o que rodou, o que não estava instalado, o resultado>
+
+## Dependências
+| Pacote | Versão | Vulnerabilidade | Corrigida em | O sistema chama esse código? | Gravidade |
+|---|---|---|---|---|---|
+<ou "nenhuma encontrada", ou "não rodou: <motivo>">
 
 ## O que não verifiquei
 - <o quê, o impedimento e o risco>

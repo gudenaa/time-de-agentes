@@ -1,5 +1,6 @@
 """Testes do hook. Rodar: python testa_confere_instrucoes.py"""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -125,7 +126,11 @@ class Hook(unittest.TestCase):
         destino = self.raiz / "docs/projeto/definicao-de-pronto.md"
         destino.write_text(geral, encoding="utf-8")
         self.barra("por preencher")
-        destino.write_text(geral.replace("<comando do projeto>", "npm run check"), encoding="utf-8")
+        preenchido = geral.replace("<comando do projeto>", "npm run check")
+        destino.write_text(preenchido, encoding="utf-8")
+        self.barra("por preencher")  # a linha do validador de API também precisa ser preenchida ou tirada
+        preenchido = re.sub(r"^- A especificação da API valida:.*\n", "", preenchido, flags=re.M)
+        destino.write_text(preenchido, encoding="utf-8")
         self.passa()
         lead = (skills / "tech-lead/references/modelos.md").read_text(encoding="utf-8")
         tarefa = lead[lead.index("### B1 ·"):lead.index("## Testes esperados")]
@@ -161,6 +166,101 @@ class Hook(unittest.TestCase):
         self.passa(papel="dev back")
         self.tarefas("nada")
         self.barra("não tem tarefas", papel="dev back")
+
+    # --- trava do revisor, arquivos em paralelo e log ---
+
+    def revisor(self, status="aprovado", verificacoes="| `npm test` | 0 | passou (3,1 s) |"):
+        corpo = f"# Passagem: revisor · p\n\nData: 2026-12-13 · Plano: docs/memoria/planos/p.md\nStatus: {status}\n"
+        if verificacoes is not None:
+            corpo += "\n## Verificações executadas\n\n| Comando | Código de saída | Resultado |\n|---|---|---|\n" + verificacoes + "\n"
+        (self.raiz / "docs/memoria/passagens/p-revisor.md").write_text(corpo + "\n## Problemas\nnenhum\n", encoding="utf-8")
+
+    def test_qa_so_depois_do_revisor_aprovar(self):
+        self.plano()
+        for papel in ("qa", "segurança"):
+            with self.subTest(papel):
+                self.barra("ainda não passou", papel=papel)
+                self.revisor(status="reprovado")
+                self.barra("ainda não aprovou", papel=papel)
+                self.revisor(status="aprovado | reprovado | bloqueado")
+                self.barra("ainda não aprovou", papel=papel)
+                self.revisor(verificacoes=None)
+                self.barra("evidência das verificações", papel=papel)
+                self.revisor(verificacoes="| `npm test` | 1 | FALHOU |")
+                self.barra("comando que falhou", papel=papel)
+                self.revisor()
+                self.passa(papel=papel)
+                (self.raiz / "docs/memoria/passagens/p-revisor.md").unlink()
+
+    def test_revisor_sem_comando_declara_o_motivo(self):
+        self.plano()
+        self.revisor(verificacoes="Nenhuma verificação automática: o projeto não tem testes.")
+        self.passa(papel="qa")
+
+    def test_revisor_fora_da_equipe_nao_trava_o_qa(self):
+        (self.raiz / "docs/memoria/planos/p.md").write_text("", encoding="utf-8")
+        self.plano()
+        plano = self.raiz / "docs/memoria/planos/p.md"
+        plano.write_text(plano.read_text(encoding="utf-8")
+                         + "\n## Equipe\nFicaram de fora: revisor — mudança só de texto; designer — sem tela\n", encoding="utf-8")
+        self.passa(papel="qa")
+
+    def test_back_e_front_no_mesmo_arquivo(self):
+        self.plano()
+        base = "- Arquivos: {}\n- Pronto quando: `npm test` passa\n"
+        self.tarefas("### B1 · Rota\n" + base.format("src/api/pedidos.ts — criar")
+                     + "\n### F1 · Tela\n" + base.format("src/ui/Pedidos.tsx — criar"))
+        self.passa(papel="dev back")
+        self.tarefas("### B1 · Rota\n" + base.format("src/api/pedidos.ts — criar, src/index.ts — alterar")
+                     + "\n### F1 · Tela\n" + base.format("src/ui/Pedidos.tsx — criar\n  - src/index.ts — alterar"))
+        self.barra("mesmo arquivo: src/index.ts", papel="dev front")
+        self.tarefas("### B1 · Rota\n" + base.format("src/shared — alterar")
+                     + "\n### F1 · Tela\n" + base.format("src/shared/tipos.ts — criar"))
+        self.barra("mesmo arquivo", papel="dev back")
+
+    def test_paralelo_exige_arquivos_declarados(self):
+        self.plano()
+        self.tarefas("### B1 · Rota\n- Pronto quando: `npm test` passa\n"
+                     "\n### F1 · Tela\n- Arquivos: src/ui/Pedidos.tsx — criar\n- Pronto quando: `npm test` passa\n")
+        self.barra('Tarefa B1: com back e front em paralelo, falta o campo "Arquivos"', papel="dev back")
+
+    def log(self):
+        arq = self.raiz / "docs/memoria/registro-agentes.jsonl"
+        return [json.loads(l) for l in arq.read_text(encoding="utf-8").splitlines()] if arq.is_file() else []
+
+    def test_log_registra_o_que_o_hook_barrou(self):
+        self.plano(criterios=None)
+        self.barra("Critérios de aceite")
+        (evento,) = self.log()
+        self.assertEqual((evento["evento"], evento["papel"]), ("barrado", "designer"))
+        self.assertIn("Critérios de aceite", evento["motivos"][0])
+        self.assertEqual(evento["plano"], "docs/memoria/planos/p.md")
+
+    def test_log_registra_o_agente_que_terminou(self):
+        self.plano()
+        entrada = {"tool_name": "Agent", "cwd": str(self.raiz), "session_id": "abcdef123456",
+                   "tool_input": {"prompt": "Você é o revisor desta tarefa.\n- Plano: docs/memoria/planos/p.md",
+                                  "subagent_type": "time-de-agentes:revisor", "description": "Revisar entrega"},
+                   "tool_response": {"content": [{"type": "text", "text": "APROVADO. Nada impede.\nsegredo: sk-NAO-LOGAR"}]}}
+        r = subprocess.run([sys.executable, str(HOOK.with_name("registra_agente.py"))],
+                           capture_output=True, input=json.dumps(entrada).encode("utf-8"))
+        self.assertEqual(r.returncode, 0, r.stderr.decode(errors="replace"))
+        (evento,) = self.log()
+        self.assertEqual((evento["evento"], evento["veredito"], evento["agente"], evento["sessao"]),
+                         ("executado", "APROVADO", "time-de-agentes:revisor", "abcdef12"))
+        self.assertNotIn("sk-NAO-LOGAR", json.dumps(evento))
+
+    def test_log_ignora_agente_fora_do_time_e_pode_ser_desligado(self):
+        self.passa(prompt="Procure onde a função X é usada")
+        self.assertEqual(self.log(), [])
+        self.plano(criterios=None)
+        import os
+        os.environ["TIME_DE_AGENTES_LOG"] = "0"
+        try:
+            self.barra("Critérios de aceite")
+        finally:
+            del os.environ["TIME_DE_AGENTES_LOG"]
+        self.assertEqual(self.log(), [])
 
 
 if __name__ == "__main__":

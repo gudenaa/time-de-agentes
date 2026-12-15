@@ -31,7 +31,7 @@ O front trabalha contra o contrato com dados simulados até a rota existir e tro
 ### B1 · <objetivo em uma frase>
 - Modelo: haiku | sonnet | opus (motivo, se opus)
 - Depende de: <IDs ou "nada">
-- Arquivos: <caminho — criar | alterar>
+- Arquivos: <caminho — criar | alterar> (cada arquivo é de uma tarefa só; o que back e front dividem vai para uma tarefa de integração, depois das duas)
 - Molde: <arquivo do projeto que serve de exemplo, e o que copiar dele>
 - Assinaturas e tipos:
   - `<nome da função ou componente>(<parâmetros com tipo>): <retorno>`

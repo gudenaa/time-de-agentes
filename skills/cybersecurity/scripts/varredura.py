@@ -3,7 +3,7 @@
 
 Uso: python varredura.py <projeto> [--historico] [--internet] [--saida <pasta>]
 
-- Funciona só com o Python. Usa gitleaks, trufflehog, npm, pip-audit, osv-scanner e trivy
+- Funciona só com o Python. Usa gitleaks, trufflehog, npm, pnpm, pip-audit, dotnet, osv-scanner e trivy
   apenas se já estiverem instalados; nunca instala nada.
 - Mascara todo segredo e grava o resultado fora do projeto.
 - Nunca testa se uma chave encontrada funciona.
@@ -145,11 +145,15 @@ def varre_historico(raiz):
 
 def ferramentas(raiz, git, internet, saida):
     nomes = {a.name.lower() for a in arquivos(raiz)}
+    todos = list(arquivos(raiz))
+    dotnet = next((a for a in todos if a.suffix == ".sln"), None) or next((a for a in todos if a.suffix == ".csproj"), None)
     # (nome, programa, argumentos, se aplica, usa internet)
     lista = [
         ("gitleaks", "gitleaks", ["detect", "--source", str(raiz), "--no-banner", "--redact", "-v"] + ([] if git else ["--no-git"]), True, False),
         ("trufflehog", "trufflehog", ["filesystem", str(raiz), "--json", "--no-verification", "--no-update"], True, False),
         ("npm audit", "npm", ["audit", "--json"], (raiz / "package-lock.json").is_file(), True),
+        ("pnpm audit", "pnpm", ["audit", "--json"], (raiz / "pnpm-lock.yaml").is_file(), True),
+        ("dotnet vulnerable", "dotnet", ["list", str(dotnet), "package", "--vulnerable", "--include-transitive"], dotnet is not None, True),
         ("pip-audit", "pip-audit", ["-r", "requirements.txt", "--disable-pip", "--no-deps", "-f", "json"], (raiz / "requirements.txt").is_file(), True),
         ("osv-scanner", "osv-scanner", ["-r", str(raiz)], bool(nomes & TRAVAS), True),
         ("trivy", "trivy", ["fs", "--scanners", "vuln,misconfig", str(raiz)], True, True),

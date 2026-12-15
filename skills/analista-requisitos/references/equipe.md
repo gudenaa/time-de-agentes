@@ -22,6 +22,15 @@ Comece pela linha que descreve o pedido. Some as linhas de "acrescenta" quando s
 
 `∥` significa em paralelo: os dois devs trabalham ao mesmo tempo, cada um nos próprios arquivos, guiados pelo contrato do tech lead.
 
+**Paralelo seguro.** O paralelo só vale se os dois lados não se pisam:
+
+1. O contrato vem antes, do tech lead, e é a única ponte entre os lados.
+2. Cada tarefa declara os `Arquivos` que toca e nenhum arquivo é de dois lados. O hook barra o dev se houver conflito; devolva ao tech lead, que cria uma tarefa de integração para o que é compartilhado.
+3. **Worktree é opcional**, para volume grande ou quando o conflito não dá para evitar: chame cada dev com isolamento em worktree, junte um branch por vez e mande o conflito ao tech lead. No resto, a mesma pasta basta.
+4. O revisor confere o resultado contra o contrato (e contra a especificação da API, quando existir) antes do QA.
+
+**Trava antes do QA.** O hook só deixa o QA e a segurança começarem depois que o revisor aprovou e gravou a tabela "Verificações executadas", com o código de saída de cada comando da definição de pronto. Se o revisor ficar de fora, escreva no plano "Ficaram de fora: revisor — <motivo>".
+
 A tabela é o ponto de partida, não uma lei. Se você tirar ou incluir alguém, registre o motivo no plano. Se o tech lead disser que só um dos devs é necessário, chame só esse.
 
 ## Os papéis
@@ -83,12 +92,13 @@ Depois, retome o dev com a resposta. Se o tech lead disser que a resposta **muda
 
 ### Conferir a passagem do revisor e do QA
 
-Antes de mandar os problemas ao dev, de seguir para o próximo ou de fechar a tarefa, leia as tabelas e a seção "O que não verifiquei" da passagem. Devolva ao **mesmo** agente, com `SendMessage`, se:
+Antes de mandar os problemas ao dev, de seguir para o próximo ou de fechar a tarefa, leia as tabelas, a seção "Verificações executadas" e a seção "O que não verifiquei" da passagem. Devolva ao **mesmo** agente, com `SendMessage`, se:
 
 - algum critério de aceite está sem resultado, ou a entrega tem tela e ela não foi aberta;
 - falta alguma linha do mínimo da skill `qa`, ou alguma conferência da skill `revisor`, que se aplica à mudança;
 - algum arquivo que mudou não aparece na revisão;
-- o motivo de não ter verificado não é um impedimento real ("não usei o navegador").
+- o motivo de não ter verificado não é um impedimento real ("não usei o navegador");
+- a tabela "Verificações executadas" está ausente, editada à mão ou com comando que falhou e mesmo assim aprovou.
 
 Diga só o que falta e peça para completar a passagem. Sai mais barato do que descobrir o resto depois da correção. Impedimento real (falta acesso, ambiente, dado) vai para o usuário.
 
@@ -99,6 +109,10 @@ Diga só o que falta e peça para completar a passagem. Sai mais barato do que d
 3. **Terceira:** pare e leve ao usuário.
 
 Se o problema for do contrato (os dois lados seguiram o contrato e mesmo assim não funciona), vai direto para o tech lead.
+
+### Registro de auditoria
+
+Um hook grava em `docs/memoria/registro-agentes.jsonl` uma linha por evento: qual agente foi chamado, em qual plano, o veredito (APROVADO, REPROVADO...) e quando o hook barrou um agente, com o motivo. Não grava o briefing nem a resposta, que podem ter segredo ou dado pessoal. Serve para post-mortem e para refinar as instruções ao longo do tempo. Para desligar: variável de ambiente `TIME_DE_AGENTES_LOG=0`.
 
 ### A orquestra-dev
 

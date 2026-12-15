@@ -47,6 +47,7 @@ Faça todas, mesmo que já tenha achado motivo para reprovar. O dev precisa da l
 | **Caminho de erro** | O que acontece com vazio, nulo, limite, falha no meio e ação repetida? Erro engolido em silêncio conta como problema |
 | **Ao mesmo tempo** | Entre conferir uma condição e gravar, cabe outra requisição? Vale para estoque, saldo, limite de uso e código único |
 | **Testes** | Leia cada teste novo: ele falharia se o código estivesse errado? Teste sem verificação, que engole o erro ou que simula justo o que deveria testar não conta |
+| **Definição de pronto executada** | Rode `verifica.py` (passo 5) e cole a tabela na passagem. Comando que falha reprova; "os testes passam" sem comando e código de saída não vale |
 
 ### 4. Ir mais fundo onde o risco é maior
 
@@ -69,7 +70,17 @@ Para cada suspeita, tente **derrubá-la**: há uma proteção em outro lugar? A 
 
 Alarme falso custa caro: o dev "corrige" o que estava certo e para de confiar na revisão.
 
-Rode também os testes e as verificações do projeto. Se algo já falhava antes da mudança, separe.
+**Rode a definição de pronto, sempre.** Você é o gatekeeper antes do QA:
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/revisor/scripts/verifica.py" "<pasta do projeto>" [--tela] [--api]
+```
+
+Ele executa os comandos que `docs/projeto/definicao-de-pronto.md` declara (build, tipos, testes, lint; `--tela` e `--api` quando a mudança tem tela ou API) e imprime a tabela "Verificações executadas", com o código de saída de cada um. Cole a tabela na passagem, sem editar. Um hook confere que ela está lá antes de deixar o QA e a segurança começarem.
+
+- **Comando que falha = REPROVADO**, e o dev recebe a saída. Se já falhava antes da mudança, prove: rode o mesmo comando numa cópia limpa da base (`git worktree add` numa pasta temporária, removida no fim) e diga isso na passagem. Sem prova, a falha é da mudança.
+- Sem comando declarado, o script avisa. Escreva "Nenhuma verificação automática: <motivo>" e aponte isso como risco para o QA; não invente comando.
+- Se o projeto tem especificação de API (OpenAPI/Swagger), a conferência **Contrato × código** inclui ela: a especificação bate com o contrato do tech lead e com as rotas reais? Rode o validador que a definição de pronto declarar em "Quando há API ou banco".
 
 ### 6. Comparar com a passagem do dev
 

@@ -78,7 +78,7 @@ Encontre o caso mais parecido já resolvido no projeto e use como **molde**: est
 
 Cada tarefa tem os campos do modelo em `references/modelos.md`. Os que mais importam:
 
-- **Arquivos** exatos que pode criar ou alterar.
+- **Arquivos** exatos que pode criar ou alterar. **Cada arquivo pertence a uma tarefa só** quando back e front trabalham em paralelo: o que os dois lados precisam mexer (registro de rotas, tipos compartilhados, `package.json`) vai para uma tarefa de integração, depois das duas. Um hook barra o dev se uma tarefa de back e uma de front citarem o mesmo arquivo.
 - **Molde**: o arquivo do projeto que serve de exemplo para copiar o jeito de fazer.
 - **Assinaturas e tipos**: nomes de funções, parâmetros, retornos, campos. O dev não inventa nomes.
 - **Passos** em ordem.

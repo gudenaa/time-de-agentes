@@ -1,6 +1,6 @@
 {
   "name": "time-de-agentes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Time de agentes que trabalha como uma empresa de software: a analista entende o pedido, tira dúvidas e chama só quem precisa (designer, tech lead, devs, revisor, QA e segurança). Mantém a documentação dentro do repositório.",
   "keywords": [
     "requisitos",

@@ -46,6 +46,9 @@ Data: AAAA-MM-DD · Plano: docs/memoria/planos/<arquivo>.md
 Status: aprovado | reprovado | inconclusivo | bloqueado
 Ambiente: <como subi, versão ou commit, navegador, usuários de teste>
 
+## Verificações executadas
+<saída de `verifica.py`, colada sem edição, ou "Nenhuma verificação automática: <motivo>".>
+
 ## Critérios de aceite
 | Critério | O que fiz | O que aconteceu | Resultado |
 |---|---|---|---|

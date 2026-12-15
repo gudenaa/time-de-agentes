@@ -54,6 +54,8 @@ Faça todas, mesmo depois de achar algo grave: quem corrige precisa da lista com
 | **Regra de negócio** | Repetir, pular etapa, inverter a ordem, mandar negativo, fazer duas vezes ao mesmo tempo: dá vantagem a alguém? |
 | **Segredo e dado pessoal** | Vai parar em código, log, resposta, endereço, mensagem de erro ou no navegador? A resposta traz campos que a tela nem usa? |
 | **Credencial e token** | Gerado com aleatoriedade segura, com prazo, de uso único quando for o caso, invalidado ao sair ou trocar a senha? |
+| **Dado pessoal (LGPD)** | O que a mudança coleta, guarda, mostra ou envia a terceiro? Aparece mascarado em log, erro e resposta (CPF, e-mail, telefone, endereço)? Coleta só o necessário? Dá para apagar ou exportar? Veja `references/ameacas.md` |
+| **Dependências (SCA)** | A mudança adiciona ou atualiza pacote? Rode a varredura com `--internet` e confira se há vulnerabilidade conhecida **em código que o sistema chama**. Pacote vulnerável que ninguém chama é "média" ou "baixa", e diga por quê |
 | **Quem mais é afetado** | A função, o filtro ou a configuração alterada protege outras rotas? Busque todos os usos |
 
 Depois, abra `references/ameacas.md` e leia só as seções do que a mudança toca (login, arquivo, pagamento, webhook, IA, dado pessoal...).
@@ -64,7 +66,7 @@ Depois, abra `references/ameacas.md` e leia só as seções do que a mudança to
 python "${CLAUDE_PLUGIN_ROOT}/skills/cybersecurity/scripts/varredura.py" "<pasta do projeto>"
 ```
 
-Procura segredos e arquivos perigosos só com o Python, mascara o que acha e grava fora do projeto. Usa outras ferramentas apenas se já estiverem instaladas. A checagem de dependências envia nomes e versões de pacotes para a internet: só use `--internet` se o usuário autorizou ou se o briefing disser.
+Procura segredos e arquivos perigosos só com o Python, mascara o que acha e grava fora do projeto. Usa outras ferramentas apenas se já estiverem instaladas. A checagem de dependências (`npm audit`, `pnpm audit`, `pip-audit`, `dotnet list package --vulnerable`, `osv-scanner`, `trivy`) envia nomes e versões de pacotes para a internet: só use `--internet` se o usuário autorizou, se o briefing disser ou se o `CLAUDE.md` do projeto autorizar. Sem essa autorização, a checagem de dependências vai em "o que não verifiquei" (nunca em silêncio), com o comando para o usuário rodar.
 
 Scanner vazio não prova nada: ele não enxerga permissão nem regra de negócio, que são as falhas mais comuns e mais caras.
 

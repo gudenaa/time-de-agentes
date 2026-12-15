@@ -41,6 +41,7 @@ Revisão: 1ª | 2ª | 3ª · Arquivos lidos: <todos os que mudaram>
 | Caminho de erro | | |
 | Ao mesmo tempo | | |
 | Testes | <quais li e se falhariam> | |
+| Definição de pronto executada | <tabela abaixo> | |
 
 ## Problemas
 <no formato acima, ou "nenhum">
@@ -48,8 +49,15 @@ Revisão: 1ª | 2ª | 3ª · Arquivos lidos: <todos os que mudaram>
 ## Sugestões
 - <até cinco, ou "nenhuma">
 
-## O que rodei
-- `<comando>` — <resultado>
+## Verificações executadas
+<saída de `verifica.py`, colada sem edição. Sem comando declarado: "Nenhuma verificação automática: <motivo>".>
+
+| Comando | Código de saída | Resultado |
+|---|---|---|
+| `<comando>` | 0 | passou |
+
+## Outras provas que rodei
+- `<comando ou script de prova>` — <resultado>
 
 ## O que não verifiquei
 - <o quê e o impedimento>
@@ -58,7 +66,8 @@ Revisão: 1ª | 2ª | 3ª · Arquivos lidos: <todos os que mudaram>
 - <situação concreta>
 ```
 
-Em mudança de poucas linhas, a tabela de conferências pode ter uma linha só para as que não se aplicam.
+Em mudança de poucas linhas, a tabela de conferências pode ter uma linha só para as que não se aplicam. A seção "Verificações executadas" nunca pode faltar: um hook não deixa o QA começar sem ela.
+Só escreva `Status: aprovado` com todos os códigos de saída iguais a 0.
 
 Resposta para quem chamou: até 12 linhas, começando por APROVADO, REPROVADO ou STATUS: bloqueado, com um problema por linha, o que não foi verificado e o caminho da passagem.
 
