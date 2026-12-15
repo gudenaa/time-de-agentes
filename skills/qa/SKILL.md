@@ -122,6 +122,7 @@ Para cada critério, pergunte: eu saberia dizer, sem opinião, se passou? Aponte
 ## Regras
 
 - **Só conta como testado o que você executou e viu.** Ler o código não é testar. Teste automático passando é evidência do que ele cobre, e só disso.
+- **Pode baixar algo pequeno e temporário para provar um ponto**, como um pacote npm ou Python: só da fonte oficial, numa pasta temporária fora do projeto, sem rodar scripts de instalação (`npm i --ignore-scripts`). Apague no fim e diga na resposta o que baixou. **Não instale programa na máquina** (Docker, banco, navegador, pacote global) nem mude as dependências do projeto: se a prova depender disso, ponha em "não verifiquei" e diga o que faltou.
 - **Nada sem evidência:** o que fiz, o que esperava, o que aconteceu.
 - **Comportamento não definido não é defeito**, é pergunta. Dentro do time, volte com `STATUS: bloqueado` e a dúvida de requisito; em conversa direta, pergunte ao usuário.
 - **Não aprove por cansaço nem reprove por gosto.** Preferência visual é sugestão.

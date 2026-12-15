@@ -45,7 +45,7 @@ Para experimentar sem instalar: `claude --plugin-dir "<caminho>/time-de-agentes"
 
 - No projeto, peça normalmente: "quero que o cliente possa cancelar o pedido". Se a analista não entrar sozinha, use `/time-de-agentes:analista-requisitos`.
 - Projeto que já começou: "coloca esse projeto na nossa estrutura". O código não muda.
-- Também funcionam sozinhas: "testa essa tela" (`qa`), "revisa meu diff" (`revisor`), "isso está seguro?" (`cybersecurity`).
+- Também funcionam sozinhas: "testa essa tela" (`qa`), "revisa meu diff" ou "revisa o PR 100" (`revisor`), "isso está seguro?" (`cybersecurity`).
 
 Os registros ficam no projeto. Comece por `docs/README.md`: `docs/projeto/` diz como o sistema é hoje e `docs/memoria/` guarda o que foi feito e decidido.
 
